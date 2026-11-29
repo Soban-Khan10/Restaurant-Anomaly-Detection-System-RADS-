@@ -1,5 +1,5 @@
 """Pause monitoring contract: the monitoring_pauses table, active_pause(), the new heartbeat fields, and
-scripts/migrate_add_pauses.py. Every database here is a temporary copy; the real rads_data/rads.db is never used."""
+scripts/migrations/migrate_add_pauses.py. Every database here is a temporary copy; the real rads_data/rads.db is never used."""
 from __future__ import annotations
 
 import os
@@ -18,7 +18,7 @@ from sqlalchemy.orm import sessionmaker
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.migrate_add_pauses import INDEX, TABLE, migrate  # noqa: E402
+from scripts.migrations.migrate_add_pauses import INDEX, TABLE, migrate  # noqa: E402
 from shared.config import SCHEMA_FILE  # noqa: E402
 from shared.contract import (  # noqa: E402
     PAUSE_REASON_LABELS, TZ, DetectionState, Heartbeat, PauseReason, WsCameraStatus, active_pause,
@@ -229,7 +229,7 @@ def test_migration_command_runs_twice_on_a_scratch_copy(tmp_path):
     env = {**os.environ, "RADS_DB_PATH": str(db), "RADS_DATA_DIR": str(data)}  # both: never the real database
     outputs = []
     for _ in range(2):
-        run = subprocess.run([sys.executable, str(ROOT / "scripts" / "migrate_add_pauses.py")], cwd=ROOT, env=env,
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / "migrations" / "migrate_add_pauses.py")], cwd=ROOT, env=env,
                              capture_output=True, text=True, timeout=60)
         assert run.returncode == 0, run.stderr
         assert f"Database: {db}" in run.stdout

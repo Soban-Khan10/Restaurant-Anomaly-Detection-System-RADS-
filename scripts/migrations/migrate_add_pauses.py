@@ -1,6 +1,6 @@
 """Add the monitoring_pauses table (pause monitoring) to an existing rads.db.
 
-    python scripts/migrate_add_pauses.py        (uses RADS_DB_PATH from .env)
+    python scripts/migrations/migrate_add_pauses.py        (uses RADS_DB_PATH from .env)
 
 Safe to run twice: it only creates what is missing. Before changing anything it saves a copy of the database next
 to it (rads.db.before-pauses-<time>), not in rads_data/backups, where the nightly job keeps only the last 7.
@@ -15,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # allow `python scripts/migrate_add_pauses.py`
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # allow `python scripts/migrations/migrate_add_pauses.py`
 
 from shared.config import SCHEMA_FILE, get_settings  # noqa: E402
 

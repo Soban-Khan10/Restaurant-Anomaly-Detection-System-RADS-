@@ -1,4 +1,4 @@
-"""E-mail alerts contract: users.email, 'email' in alerts.channel, and scripts/migrate_add_email.py.
+"""E-mail alerts contract: users.email, 'email' in alerts.channel, and scripts/migrations/migrate_add_email.py.
 Every database here is a temporary copy; the real rads_data/rads.db is never used."""
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.migrate_add_email import MigrationError, migrate  # noqa: E402
+from scripts.migrations.migrate_add_email import MigrationError, migrate  # noqa: E402
 from shared.config import SCHEMA_FILE  # noqa: E402
 from shared.contract import AlertChannel  # noqa: E402
 
@@ -184,7 +184,7 @@ def test_migration_command_runs_twice_on_a_scratch_copy(old_db):
     env = {**os.environ, "RADS_DB_PATH": str(old_db), "RADS_DATA_DIR": str(old_db.parent)}  # both: never the real DB
     outputs = []
     for _ in range(2):
-        run = subprocess.run([sys.executable, str(ROOT / "scripts" / "migrate_add_email.py")], cwd=ROOT, env=env,
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / "migrations" / "migrate_add_email.py")], cwd=ROOT, env=env,
                              capture_output=True, text=True, timeout=60)
         assert run.returncode == 0, run.stdout + run.stderr
         outputs.append(run.stdout)

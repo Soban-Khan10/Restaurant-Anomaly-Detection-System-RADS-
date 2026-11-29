@@ -3,7 +3,7 @@
 #
 #   scripts/start_demo.sh            the real cameras (each enabled camera's address from the database)
 #   scripts/start_demo.sh --clips    the two recorded clips as fake live cameras (rtsp://127.0.0.1:8554/cam1, /cam2),
-#                                    using the fake-camera script from worker/README_worker.md (~/rads_tools/rads_cams.sh)
+#                                    using scripts/fake_cameras.sh (see worker/README_worker.md; clips from RADS_CLIPS_DIR)
 #
 # Stop everything with scripts/stop_demo.sh.
 # Output goes to logs/demo/{app,worker,dashboard}.log; process ids to logs/demo/pids.
@@ -15,7 +15,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 LOGS="$ROOT/logs/demo"
 PIDS="$LOGS/pids"
-CAMS_SCRIPT="${RADS_CAMS_SCRIPT:-$HOME/rads_tools/rads_cams.sh}"
+CAMS_SCRIPT="${RADS_CAMS_SCRIPT:-$ROOT/scripts/fake_cameras.sh}"
 
 APP_URL="http://127.0.0.1:8000"
 WORKER_URL="http://127.0.0.1:8001"

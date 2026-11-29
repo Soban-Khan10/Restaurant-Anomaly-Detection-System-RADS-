@@ -66,13 +66,15 @@ Stop with **Ctrl+C** (or `kill <pid>`, SIGTERM): open incidents are closed (end 
 the queue is flushed and the cameras are released, normally in under a second. If the worker is killed hard or
 crashes, the next start closes what it left open (end time = start time) before anything else.
 
-**Fake live cameras for testing** (outside the repo, in `~/rads_tools/`: an RTSP server and ffmpeg replaying the two
-clips in real time, H.265 2688 × 1520, nothing installed system-wide):
+**Fake live cameras for testing** (`scripts/fake_cameras.sh`: an RTSP server (mediamtx) and ffmpeg replaying the two
+clips in real time, H.265 2688 × 1520, on 127.0.0.1 only). The clips are not in git: put them in `clips/` or set
+`RADS_CLIPS_DIR`. mediamtx and ffmpeg are taken from `RADS_TOOLS_DIR/bin` (default `~/rads_tools/bin`, nothing
+installed system-wide) or from the PATH; the other settings are listed at the top of the script.
 
 ```bash
-~/rads_tools/rads_cams.sh start          # rtsp://127.0.0.1:8554/cam1 and /cam2
-~/rads_tools/rads_cams.sh stop-cam 1     # "unplug" camera 1;  start-cam 1 plugs it back in
-~/rads_tools/rads_cams.sh status | stop
+scripts/fake_cameras.sh start          # rtsp://127.0.0.1:8554/cam1 and /cam2
+scripts/fake_cameras.sh stop-cam 1     # "unplug" camera 1;  start-cam 1 plugs it back in
+scripts/fake_cameras.sh status | stop
 ```
 
 ## 3. Cameras going away

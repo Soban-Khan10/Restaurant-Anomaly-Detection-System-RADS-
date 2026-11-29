@@ -1,6 +1,6 @@
 """E-mail alerts for an existing rads.db: users.email, and 'email' allowed in alerts.channel.
 
-    python scripts/migrate_add_email.py        (uses RADS_DB_PATH from .env)
+    python scripts/migrations/migrate_add_email.py        (uses RADS_DB_PATH from .env)
 
 Safe to run twice: it only changes what is missing. Before changing anything it saves a copy of the database next
 to it (rads.db.before-email-<time>), not in rads_data/backups, where the nightly job keeps only the last 7.
@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # allow `python scripts/migrate_add_email.py`
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # allow `python scripts/migrations/migrate_add_email.py`
 
 from shared.config import SCHEMA_FILE, get_settings  # noqa: E402
 

@@ -10,7 +10,7 @@ RedactSecrets:
     X-RADS-Internal: <token>    -> X-RADS-Internal: ***
     api.telegram.org/bot<token> -> api.telegram.org/bot***   (httpx logs each request URL at INFO)
     the value of SMTP_PASSWORD, RADS_JWT_SECRET, RADS_INTERNAL_TOKEN, WHATSAPP_TOKEN, TELEGRAM_BOT_TOKEN -> ***
-    any email address           -> b***@gmail.com   (privacy: the code logs "user #<id>" or a masked address anyway)
+    any email address           -> a***@example.com   (privacy: the code logs "user #<id>" or a masked address anyway)
 
 install() attaches the filter to uvicorn's own loggers (so records are cleaned where they are made) and to every
 handler of the root and uvicorn loggers (so the app's rads.* loggers and libraries such as httpx are covered).
@@ -34,7 +34,7 @@ _FORMATTER = logging.Formatter()
 
 
 def mask_address(address: str) -> str:
-    """For log lines and stored error texts: basima@gmail.com -> b***@gmail.com, +923001234567 -> +92*******67."""
+    """For log lines and stored error texts: admin@example.com -> a***@example.com, +923001234567 -> +92*******67."""
     a = (address or "").strip()
     if "@" in a:
         local, _, domain = a.rpartition("@")
