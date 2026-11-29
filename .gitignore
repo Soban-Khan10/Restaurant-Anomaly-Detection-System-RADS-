@@ -20,3 +20,5 @@ node_modules/
 __pycache__/
 
 logs/
+# macOS folder metadata
+.DS_Store

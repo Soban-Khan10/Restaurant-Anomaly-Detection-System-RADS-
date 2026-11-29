@@ -9,7 +9,7 @@ set -uo pipefail   # no -e: keep going if one part is already gone
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 PIDS="$ROOT/logs/demo/pids"
-CAMS_SCRIPT="${RADS_CAMS_SCRIPT:-$HOME/rads_tools/rads_cams.sh}"
+CAMS_SCRIPT="${RADS_CAMS_SCRIPT:-$ROOT/scripts/fake_cameras.sh}"
 
 alive() { kill -0 "$1" 2>/dev/null; }
 

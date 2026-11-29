@@ -1,0 +1,22 @@
+# RADS fake cameras: RTSP only, on this computer only (127.0.0.1), TCP only. Everything else off.
+logLevel: info
+logDestinations: [stdout]
+readTimeout: 10s
+writeTimeout: 10s
+api: false
+metrics: false
+pprof: false
+playback: false
+rtsp: true
+rtspTransports: [tcp]
+rtspAddress: 127.0.0.1:8554
+rtpAddress: 127.0.0.1:18000
+rtcpAddress: 127.0.0.1:18001
+rtmp: false
+hls: false
+webrtc: false
+srt: false
+moq: false
+paths:
+  cam1:
+  cam2:

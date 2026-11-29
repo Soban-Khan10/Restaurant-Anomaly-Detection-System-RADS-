@@ -27,8 +27,8 @@ PASSWORD = "abcd efgh ijkl mnop"   # how Gmail shows an app password
 PASSWORD_NOSPACE = PASSWORD.replace(" ", "")
 START = "2026-12-02T14:05:00+05:00"
 NOW = datetime(2026, 12, 2, 14, 6, 0, tzinfo=TZ)
-SMTP_ENV = {"SMTP_HOST": "smtp.gmail.com", "SMTP_PORT": "587", "SMTP_USER": "rads.alerts@gmail.com",
-            "SMTP_PASSWORD": PASSWORD, "SMTP_FROM": "RADS Alerts <rads.alerts@gmail.com>"}
+SMTP_ENV = {"SMTP_HOST": "smtp.gmail.com", "SMTP_PORT": "587", "SMTP_USER": "rads.alerts@example.com",
+            "SMTP_PASSWORD": PASSWORD, "SMTP_FROM": "RADS Alerts <rads.alerts@example.com>"}
 
 
 def iso(dt):
@@ -85,8 +85,8 @@ class _Conn:
 
 
 def cfg(evidence_dir=None, **kw) -> EmailConfig:
-    base = EmailConfig(host="smtp.gmail.com", port=587, user="rads.alerts@gmail.com", password=PASSWORD_NOSPACE,
-                       sender="RADS Alerts <rads.alerts@gmail.com>", starttls=True,
+    base = EmailConfig(host="smtp.gmail.com", port=587, user="rads.alerts@example.com", password=PASSWORD_NOSPACE,
+                       sender="RADS Alerts <rads.alerts@example.com>", starttls=True,
                        dashboard_url="http://192.168.1.10:5173", attach_snapshot=False, evidence_dir=evidence_dir)
     return replace(base, **kw)
 
@@ -172,7 +172,7 @@ def test_first_alert_goes_to_every_active_manager_with_an_email(ctx, staff):
         {"incident_id": iid, "user_id": staff["m1"], "kind": "first", "status": "sent", "error": None},
         {"incident_id": iid, "user_id": staff["m2"], "kind": "first", "status": "sent", "error": None}]
     assert fake.connects[0] == ("smtp.gmail.com", 587, 15) and fake.starttls == 2
-    assert fake.logins[0] == ("rads.alerts@gmail.com", PASSWORD_NOSPACE)
+    assert fake.logins[0] == ("rads.alerts@example.com", PASSWORD_NOSPACE)
 
 
 def test_escalation_goes_to_every_active_admin_with_an_email(ctx, staff):
@@ -228,7 +228,7 @@ def test_area_hazard_has_no_worker_id_and_no_button_without_dashboard_url(ctx):
 def test_message_is_text_plus_html_alternative(ctx):
     c = compose(summary(ctx, ctx.add_incident(start_time=START)), AlertKind.FIRST, cfg())
     msg = build_message(c, "m1@example.com", cfg())
-    assert msg["Subject"] == c.subject and msg["From"] == "RADS Alerts <rads.alerts@gmail.com>"
+    assert msg["Subject"] == c.subject and msg["From"] == "RADS Alerts <rads.alerts@example.com>"
     assert msg["To"] == "m1@example.com"
     assert [p.get_content_type() for p in msg.walk()] == ["multipart/alternative", "text/plain", "text/html"]
     assert list(msg.iter_attachments()) == []
@@ -566,7 +566,7 @@ def test_status(ctx, staff, smtp_on):
     s = ctx.client.get("/api/alerts/status", headers=h).json()
     e = s["email"]
     assert e["enabled"] and e["missing"] == [] and e["host"] == "smtp.gmail.com" and e["port"] == 587
-    assert e["user"] == "rads.alerts@gmail.com" and e["sender"] == "RADS Alerts <rads.alerts@gmail.com>"
+    assert e["user"] == "rads.alerts@example.com" and e["sender"] == "RADS Alerts <rads.alerts@example.com>"
     assert e["managers_with_email"] == 2 and e["admins_with_email"] == 1  # active ones only
     assert e["last_alert"] is None and e["last_test"] is None
     assert s["whatsapp"] is False and s["telegram"] is False
@@ -651,9 +651,9 @@ def test_no_recipient_address_in_the_logs(ctx, staff, smtp_on, caplog):
 
 def test_log_filter_masks_any_email_address_that_slips_through():
     record = logging.LogRecord("rads.test", logging.INFO, __file__, 1, "sent to %s and %s", (
-        "basimamaham@gmail.com", "Ahmad <a.k+rads@sub.example.co.uk>"), None)
+        "manager@example.com", "Ahmad <a.k+rads@sub.example.co.uk>"), None)
     log_redaction.FILTER.filter(record)
-    assert record.getMessage() == "sent to b***@gmail.com and Ahmad <a***@sub.example.co.uk>"
+    assert record.getMessage() == "sent to m***@example.com and Ahmad <a***@sub.example.co.uk>"
     assert log_redaction.redact("rtsp://rads:Kitchen2026@192.168.1.64:554/1") == \
         "rtsp://rads:Kitchen2026@192.168.1.64:554/1"  # not an email address: left alone
     assert log_redaction.mask_address("+923001234567") == "+92********67"

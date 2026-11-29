@@ -1,5 +1,116 @@
-# Restaurant-Anomaly-Detection-System-RADS-
-AI-powered food-safety monitoring for restaurant kitchens using CCTV. A YOLO26-based detector combined with a configurable rule-based engine identifies hygiene and safety violations in real time and logs them as reviewable incidents with visual evidence. Designed to run on local hardware.
+# RADS – Restaurant Anomaly Detection System
+
+RADS watches a restaurant kitchen through its CCTV cameras and flags food-safety and hygiene violations. A YOLO26s
+detector, trained on the team's own kitchen footage, finds people, their head cover, masks and aprons, phones and
+waste bins. A configurable rule engine turns these detections into incidents, each with an evidence picture.
+Managers review the incidents in a web dashboard and can get email alerts. Everything runs on one local computer
+in the restaurant.
+
+## Hazards detected
+
+| ID | Hazard | Detected when |
+|---|---|---|
+| H-01 | Head cover missing | a worker in the preparation area has no head cover |
+| H-04 | Phone in preparation area | a phone is seen in the preparation area |
+| H-05 | Bin left open | the waste bin is open |
+| H-06 | Apron missing | a worker in the preparation area has no apron |
+| H-08 | Mask missing | a worker in the preparation area has no mask |
+
+Each camera has its own rule per hazard (confidence threshold, time window, share of frames, cooldown), editable on
+the dashboard's Detection rules page.
+
+## Architecture
+
+![RADS high-level architecture](assets/architecture.png)
+
+- **Pipeline worker** (`worker/`, Python): reads the cameras, runs the detector at 5 FPS per camera, tracks each
+  worker, applies the zones and rules, and records incidents with evidence pictures.
+- **App server** (`app/`, FastAPI): database, sign-in and roles, incidents and reviews, alerts and email, monitoring
+  pauses, reports, and the live view relayed from the worker.
+- **Dashboard** (`dashboard/`, React + TypeScript): the web pages staff use.
+
+All three share `shared/`: the database schema (`schema.sql`) and the message contract between the worker and the
+app server (`contract.py`).
+
+## Screenshots
+
+Overview page:
+
+![Dashboard overview](assets/overview.png)
+
+Incident detail and review:
+
+![Incident detail](assets/incident_detail.png)
+
+## Repository structure
+
+```
+app/         app server (FastAPI): API, auth, alerts, email, pauses, reports, retention
+dashboard/   web dashboard (React + TypeScript, Vite)
+worker/      pipeline worker: cameras, detector, tracking, zones, rule engine, notifier
+shared/      database schema, message contract and settings used by all parts
+config/      default settings (defaults.yaml)
+scripts/     database set-up, demo start/stop, fake cameras, migrations, evaluation scripts
+tests/       pytest suite for the worker, app server and shared code
+data_prep/   dataset audit and preparation scripts and records
+training/    Kaggle training notebooks for the detector
+tools/       RADS Annotator, the team's annotation tool (single HTML file)
+assets/      images used in this README
+```
+
+Not in git: `.env` (settings and secrets), `models/` (model weights), `rads_data/` (database, evidence, reports,
+logs) and `clips/` (recordings).
+
+## Quick start
+
+After the one-time set-up described in the sections below (`.venv`, `.env`, database, model file, `npm install`):
+
+```bash
+scripts/start_demo.sh            # app server, worker and dashboard with the real cameras
+scripts/start_demo.sh --clips    # the same, with the recorded clips as fake live cameras
+scripts/stop_demo.sh             # stop everything
+```
+
+Detailed set-up: [Running the app server and dashboard](#running-the-app-server-and-dashboard),
+[Email alerts](#email-alerts), [Demo start/stop](#demo-startstop) and the worker's own
+[README](worker/README_worker.md).
+
+## Model weights
+
+The model file is not in git. Download `v2_960_best.pt` from the
+[GitHub Releases](https://github.com/Soban-Khan10/Restaurant-Anomaly-Detection-System-RADS-/releases) page and
+place it in `models/` (or set `RADS_MODEL_PATH` in `.env`).
+
+## Results
+
+- **Detector** (held-out test set, YOLO26s at 960 px): precision 0.816, recall 0.736, mAP@0.5 0.757.
+- **Whole system** on 16 staged violations in recorded clips: event-level precision 1.00, recall 0.62, F1 0.77,
+  and 0 false alerts. Head cover, open bin and apron were each detected 3 of 3 times. Masks and phones were mostly
+  missed (masks 0 of 4, phones 1 of 3), a limitation of the detector.
+- **Performance** (MacBook Pro M4, 2 cameras at 5 FPS, 30-minute test): 0 missed frames, p95 lag 66 ms.
+
+## Testing
+
+```bash
+source .venv/bin/activate
+python -m pytest                 # worker, app server and shared tests (tests/, see pytest.ini)
+
+cd dashboard
+npm test                         # dashboard tests (Vitest)
+npm run build                    # type check and production build
+```
+
+## Data and privacy
+
+The dataset and the recordings are not public, to protect the people filmed.
+
+## Team
+
+- Soban Khan – pipeline worker
+- Basima Maham – app server and dashboard
+- Tahreem Fatima – dataset and report
+
+Supervisor: Dr. Faizad Ullah; co-advisor: Anique Atique Alam. Final Year Project, 2026.
 
 ## Running the app server and dashboard
 
@@ -18,7 +129,7 @@ says otherwise. Commands are given for macOS (Terminal, zsh) and Windows (PowerS
 
 - **Python 3.12** – check with `python3.12 --version` (macOS) or `py -3.12 --version` (Windows).
 - **Node.js 20 or newer** (includes npm) – check with `node --version`.
-- Git, and a copy of this repository on the `app` branch (or `main` once it is merged).
+- Git, and a copy of this repository (`main` branch).
 
 ### 2. Python virtual environment and app packages
 
@@ -27,7 +138,8 @@ macOS:
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
-pip install sqlalchemy "pydantic>=2.6" pyyaml python-dotenv "bcrypt>=4.1,<5" tzdata httpx fastapi "uvicorn[standard]" "python-jose[cryptography]" "passlib[bcrypt]" reportlab openpyxl "apscheduler>=3.10,<4" python-multipart pytest
+pip install torch==2.15.0 torchvision==0.29.2   # PyTorch first (the macOS build includes MPS for Apple silicon)
+pip install -r requirements.txt
 ```
 
 Windows:
@@ -35,11 +147,13 @@ Windows:
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install sqlalchemy "pydantic>=2.6" pyyaml python-dotenv "bcrypt>=4.1,<5" tzdata httpx fastapi "uvicorn[standard]" "python-jose[cryptography]" "passlib[bcrypt]" reportlab openpyxl "apscheduler>=3.10,<4" python-multipart pytest
+# PyTorch first: for an NVIDIA GPU use the CUDA command from https://pytorch.org/get-started/locally/
+pip install torch==2.15.0 torchvision==0.29.2
+pip install -r requirements.txt
 ```
 
-These are the "shared", "app server" and "tests" packages from `requirements.txt`. `pip install -r requirements.txt`
-also works but installs the worker's packages too (they need PyTorch installed first). Activate the virtual
+PyTorch is installed first and separately, as the note at the top of `requirements.txt` says; `requirements.txt`
+then installs every package (shared, worker, app server, tests) at the tested version. Activate the virtual
 environment again in every new terminal (`source .venv/bin/activate` or `.\.venv\Scripts\Activate.ps1`).
 
 ### 3. Settings (`.env`)
@@ -275,7 +389,7 @@ the one-time set-up above (`.venv`, `.env`, database, model file, `npm install` 
 
 ```bash
 scripts/start_demo.sh            # the real cameras (addresses from the database)
-scripts/start_demo.sh --clips    # the recorded clips as fake live cameras (needs ~/rads_tools/rads_cams.sh, see worker/README_worker.md)
+scripts/start_demo.sh --clips    # the recorded clips as fake live cameras (scripts/fake_cameras.sh, see worker/README_worker.md)
 scripts/stop_demo.sh             # stop everything
 ```
 

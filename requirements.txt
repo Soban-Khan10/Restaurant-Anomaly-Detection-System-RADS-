@@ -1,30 +1,31 @@
 # RADS – Python 3.12. Install torch FIRST, separately (CUDA / MPS / CPU build to match the machine),
 # then: pip install -r requirements.txt
+# Versions are pinned to the tested environment (torch 2.15.0 and torchvision 0.29.2 were installed separately).
 
 # --- shared (both members) ---
-sqlalchemy>=2.0
-pydantic>=2.6
-pyyaml>=6.0
-python-dotenv>=1.0
-bcrypt>=4.1,<5          # bcrypt 5 breaks passlib's backend self-test
-tzdata                  # Windows has no system tz database; needed for ZoneInfo("Asia/Karachi")
-httpx>=0.27
+sqlalchemy==2.1.9
+pydantic==2.14.4
+pyyaml==6.0.4
+python-dotenv==1.2.4
+bcrypt==4.3.0           # bcrypt 5 breaks passlib's backend self-test
+tzdata==2026.6          # Windows has no system tz database; needed for ZoneInfo("Asia/Karachi")
+httpx==0.28.1
 
 # --- worker (Member A) ---
 ultralytics==8.4.216    # the training version; expects torch already installed
-opencv-python
-shapely>=2.0
-numpy
+opencv-python==5.1.0.95
+shapely==2.2.0
+numpy==2.5.5
 
 # --- app server (Member B) ---
-fastapi
-uvicorn[standard]
-python-jose[cryptography]
-passlib[bcrypt]
-reportlab
-openpyxl
-apscheduler>=3.10,<4
-python-multipart
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+python-jose[cryptography]==3.5.0
+passlib[bcrypt]==1.9.5
+reportlab==5.1.0
+openpyxl==3.1.5
+apscheduler==3.11.3
+python-multipart==0.0.34
 
 # --- tests ---
-pytest
+pytest==9.2.0
